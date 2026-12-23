@@ -928,3 +928,35 @@ class TestUpdateWhileBuilding(object):
         assert os.path.exists(path) is False
         assert result.json['needs_update'] is True
         assert result.json['is_queued'] is True
+
+class TestRepoDeletion(object):
+
+    def test_delete_repository_with_binary(self, session, tmpdir):
+        project = Project('foobar')
+
+        binary_path = str(tmpdir.join('ceph-1.0.deb'))
+
+        binary = Binary(
+            'ceph-1.0.deb',
+            project,
+            distro='ubuntu',
+            distro_version='trusty',
+            arch='amd64',
+            sha1='head',
+            ref='firefly',
+        )
+
+        binary.path = binary_path
+
+        with open(binary_path, 'wb') as binary_file:
+            binary_file.write(b'test binary')
+
+        session.commit()
+
+        url = '/repos/foobar/firefly/head/ubuntu/trusty/'
+        result = session.app.delete(url)
+
+        assert result.status_int == 204
+        assert not os.path.exists(binary_path)
+        assert Repo.get(1) is None
+        assert Project.get(1) is None

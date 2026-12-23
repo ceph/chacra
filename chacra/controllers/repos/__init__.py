@@ -206,7 +206,7 @@ class RepoController(object):
                 logger.exception(msg)
                 error('/errors/error/', msg)
         for binary in self.repo_obj.binaries:
-            binary_path = binary.binary.path
+            binary_path = binary.path
             if binary_path:
                 try:
                     os.remove(binary_path)
