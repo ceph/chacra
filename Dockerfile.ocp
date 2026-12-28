@@ -34,12 +34,13 @@ RUN "$VIRTUAL_ENV/bin/pip" install --no-cache-dir \
       "python-statsd" \
       "requests"
 
-# Install Chacra from upstream main 
+# Install Chacra from upstream; CHACRA_REF picks the branch or tag
+ARG CHACRA_REF=main
 RUN "$VIRTUAL_ENV/bin/pip" install --no-cache-dir \
-      "git+https://github.com/ceph/chacra.git@main#egg=chacra"
+      "git+https://github.com/ceph/chacra.git@${CHACRA_REF}#egg=chacra"
 
 # Vendor the repo’s Alembic migrations into the image at /alembic
-RUN git clone --depth 1 https://github.com/ceph/chacra.git /tmp/chacra-src
+RUN git clone --depth 1 --branch "${CHACRA_REF}" https://github.com/ceph/chacra.git /tmp/chacra-src
 RUN cp -r /tmp/chacra-src/alembic /alembic
 RUN rm -rf /tmp/chacra-src
 RUN chgrp -R 0 /alembic && chmod -R g+rwX /alembic
