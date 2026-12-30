@@ -107,6 +107,7 @@ class RepoController(object):
                         os.path.join(binary.arch, binary.name)
                        )
                 try:
+                    util.makedirs(os.path.dirname(dest))
                     if not os.path.exists(dest):
                         os.symlink(src, dest)
                 except OSError:
